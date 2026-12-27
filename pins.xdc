@@ -1,3 +1,8 @@
+set_property PACKAGE_PIN AA10 [get_ports clk200_p]
+set_property PACKAGE_PIN AB10 [get_ports clk200_n]
+set_property IOSTANDARD DIFF_SSTL15 [get_ports clk200_p]
+set_property IOSTANDARD DIFF_SSTL15 [get_ports clk200_n]
+
 set_property PACKAGE_PIN E15 [get_ports {led[0]}]
 set_property PACKAGE_PIN E16 [get_ports {led[1]}]
 set_property PACKAGE_PIN E17 [get_ports {led[2]}]
