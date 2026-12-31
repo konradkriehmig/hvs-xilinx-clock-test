@@ -28,6 +28,8 @@ reg     [2:0] clockdomainsrenamer1_state = 3'd0;
 reg     [2:0] clockdomainsrenamer2_next_state = 3'd0;
 reg     [2:0] clockdomainsrenamer2_state = 3'd0;
 wire   [39:0] complexslicelowerer_slice_proxy;
+wire          dbg_rxpol;
+wire          dbg_txpol;
 wire          eth_rx_clk;
 wire          eth_rx_half_clk;
 wire          eth_rx_rst;
@@ -273,6 +275,7 @@ wire          top3;
 wire          top4;
 wire          top5;
 wire          top6;
+wire          top7;
 wire          top_arp_mac_port_sink_first;
 wire          top_arp_mac_port_sink_last;
 wire    [7:0] top_arp_mac_port_sink_payload_data;
@@ -538,6 +541,7 @@ wire          top_crossbar_source_payload_error;
 wire          top_crossbar_source_payload_last_be;
 wire          top_crossbar_source_ready;
 wire          top_crossbar_source_valid;
+reg     [1:0] top_ctrl = 2'd0;
 reg           top_icmp_echo_param_fifo_consume = 1'd0;
 wire          top_icmp_echo_param_fifo_do_read;
 wire          top_icmp_echo_param_fifo_fifo_in_first;
@@ -2359,6 +2363,8 @@ assign led2 = 1'd0;
 assign led3 = 1'd0;
 assign top_status = {7'd90, top_link, top_k7_1000basex_pcs_lp_abi_o, top_c_phy_c, top_c_arp_c, top_c_ip_c, top_c_udp_c, top_count, top_payload};
 assign top6 = top_sr[0];
+assign dbg_rxpol = top_ctrl[0];
+assign dbg_txpol = top_ctrl[1];
 assign top_clkin = top_clk200_se;
 assign sys_clk = top_clkout_buf;
 assign top_k7_1000basex_tx_mmcm_reset1 = top_k7_1000basex_tx_mmcm_reset0;
@@ -7679,6 +7685,9 @@ always @(posedge jtag_clk) begin
             top_sr <= {top1, top_sr[135:1]};
         end
     end
+    if (((top4 & top7) & (top_sr[135:128] == 8'd165))) begin
+        top_ctrl <= top_sr[1:0];
+    end
 end
 
 always @(posedge sys_clk) begin
@@ -8847,7 +8856,7 @@ GTXE2_CHANNEL #(
 	.RXPHDLYRESET     (1'd0),
 	.RXPHOVRDEN       (1'd0),
 	.RXPMARESET       (1'd0),
-	.RXPOLARITY       (1'd0),
+	.RXPOLARITY       (dbg_rxpol),
 	.RXPRBSCNTRESET   (1'd0),
 	.RXPRBSSEL        (1'd0),
 	.RXQPIEN          (1'd0),
@@ -8897,7 +8906,7 @@ GTXE2_CHANNEL #(
 	.TXPHOVRDEN       (1'd0),
 	.TXPISOPD         (1'd0),
 	.TXPMARESET       (1'd0),
-	.TXPOLARITY       (1'd0),
+	.TXPOLARITY       (dbg_txpol),
 	.TXPOSTCURSOR     (1'd0),
 	.TXPOSTCURSORINV  (1'd0),
 	.TXPRBSFORCEERR   (1'd0),
@@ -9117,7 +9126,8 @@ BSCANE2 #(
 	.SEL     (top4),
 	.SHIFT   (top3),
 	.TCK     (top0),
-	.TDI     (top1)
+	.TDI     (top1),
+	.UPDATE  (top7)
 );
 
 BUFG BUFG_4(
