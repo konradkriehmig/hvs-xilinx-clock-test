@@ -11,7 +11,8 @@ Xilinx Kintex-7 XC7K70T-1FBG676 Chip
 write code in circuit.v then commit push
 .bit file will be built by github actions.
 
-![Uploading image.png…]()
+<img width="950" height="929" alt="image" src="https://github.com/user-attachments/assets/e3fcd05e-3d1d-450d-9b9b-b61779fc509f" />
+
 
 
 
