@@ -1,4 +1,5 @@
 
+
 `timescale 1ns / 1ps
 
 module circuit (
@@ -542,6 +543,7 @@ wire          top_crossbar_source_payload_last_be;
 wire          top_crossbar_source_ready;
 wire          top_crossbar_source_valid;
 reg     [1:0] top_ctrl = 2'd0;
+reg    [31:0] top_errs = 32'd0;
 reg           top_icmp_echo_param_fifo_consume = 1'd0;
 wire          top_icmp_echo_param_fifo_do_read;
 wire          top_icmp_echo_param_fifo_fifo_in_first;
@@ -2361,7 +2363,7 @@ assign led0 = top_link;
 assign led1 = top_count[0];
 assign led2 = 1'd0;
 assign led3 = 1'd0;
-assign top_status = {7'd90, top_link, top_k7_1000basex_pcs_lp_abi_o, top_c_phy_c, top_c_arp_c, top_c_ip_c, top_c_udp_c, top_count, top_payload};
+assign top_status = {7'd90, top_link, top_k7_1000basex_pcs_lp_abi_o, top_c_phy_c, top_c_arp_c, top_c_ip_c, top_c_udp_c, top_count, top_errs};
 assign top6 = top_sr[0];
 assign dbg_rxpol = top_ctrl[0];
 assign dbg_txpol = top_ctrl[1];
@@ -7264,6 +7266,9 @@ always @(posedge eth_rx_clk) begin
     if (((top_k7_1000basex_pcs_source_source_valid & top_k7_1000basex_pcs_source_source_ready) & top_k7_1000basex_pcs_source_source_last)) begin
         top_c_phy_c <= (top_c_phy_c + 1'd1);
     end
+    if (top_k7_1000basex_pcs_pcsrx_invalid) begin
+        top_errs <= (top_errs + 1'd1);
+    end
     if (top_k7_1000basex_pcs_pcsrx_seen_config_reg) begin
         top_k7_1000basex_pcs_rx_config_reg_last <= top_k7_1000basex_pcs_pcsrx_config_reg;
         if ((top_k7_1000basex_pcs_pcsrx_config_reg != top_k7_1000basex_pcs_rx_config_reg_last)) begin
@@ -7451,6 +7456,7 @@ always @(posedge eth_rx_clk) begin
         top_mac_core_cdc_graycounter0_q <= 6'd0;
         top_mac_core_cdc_graycounter0_q_binary <= 6'd0;
         top_c_phy_c <= 16'd0;
+        top_errs <= 32'd0;
         clockdomainsrenamer1_state <= 3'd0;
         liteethmac_rxdatapath_liteethmacpreamblechecker_state <= 1'd0;
         liteethmac_rxdatapath_bufferizeendpoints_state <= 2'd0;
@@ -8473,7 +8479,7 @@ BUFG BUFG(
 
 reg [4:0] mem_6b5b[0:63];
 initial begin
-	mem_6b5b[0] = 'h0;
+		mem_6b5b[0] = 'h0;
 	mem_6b5b[1] = 'h0;
 	mem_6b5b[2] = 'h0;
 	mem_6b5b[3] = 'h0;
