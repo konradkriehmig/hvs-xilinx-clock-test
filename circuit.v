@@ -1,7 +1,6 @@
 
 `timescale 1ns / 1ps
 
-
 module circuit (
     input  wire          clk200_n,
     input  wire          clk200_p,
@@ -17,10 +16,6 @@ module circuit (
     output wire          sfp_txn,
     output wire          sfp_txp
 );
-
-
-
-
 
 reg     [2:0] clockdomainsrenamer0_next_state = 3'd0;
 reg     [2:0] clockdomainsrenamer0_state = 3'd0;
@@ -512,6 +507,10 @@ reg    [47:0] top_arp_tx_source_source_payload_sender_mac = 48'd0;
 reg    [47:0] top_arp_tx_source_source_payload_target_mac = 48'd0;
 wire          top_arp_tx_source_source_ready;
 reg           top_arp_tx_source_source_valid = 1'd0;
+reg    [15:0] top_c_arp_c = 16'd0;
+reg    [15:0] top_c_ip_c = 16'd0;
+reg    [15:0] top_c_phy_c = 16'd0;
+reg    [15:0] top_c_udp_c = 16'd0;
 wire          top_clk200_se;
 wire          top_clkin;
 wire          top_clkout;
@@ -2152,10 +2151,10 @@ wire          top_rx_source_source_payload_error;
 reg           top_rx_source_source_payload_last_be = 1'd0;
 wire          top_rx_source_source_ready;
 reg           top_rx_source_source_valid = 1'd0;
-reg    [71:0] top_sr = 72'd0;
-wire   [71:0] top_status;
-reg    [71:0] top_sync1 = 72'd0;
-reg    [71:0] top_sync2 = 72'd0;
+reg   [135:0] top_sr = 136'd0;
+wire  [135:0] top_status;
+reg   [135:0] top_sync1 = 136'd0;
+reg   [135:0] top_sync2 = 136'd0;
 wire          top_tx_cdc_sink_first;
 wire          top_tx_cdc_sink_last;
 wire   [15:0] top_tx_cdc_sink_param_dst_port;
@@ -2352,14 +2351,13 @@ reg           xilinxmultiregimpl81 = 1'd0;
 reg           xilinxmultiregimpl90 = 1'd0;
 reg           xilinxmultiregimpl91 = 1'd0;
 
-
 assign sfp_tx_disable = 1'd0;
 assign top_user_port_source_ready = 1'd1;
 assign led0 = top_link;
 assign led1 = top_count[0];
 assign led2 = 1'd0;
 assign led3 = 1'd0;
-assign top_status = {7'd90, top_link, top_count, top_length, top_payload};
+assign top_status = {7'd90, top_link, top_k7_1000basex_pcs_lp_abi_o, top_c_phy_c, top_c_arp_c, top_c_ip_c, top_c_udp_c, top_count, top_payload};
 assign top6 = top_sr[0];
 assign top_clkin = top_clk200_se;
 assign sys_clk = top_clkout_buf;
@@ -7256,9 +7254,10 @@ assign top_mac_core_cdc_produce_rdomain = xilinxmultiregimpl191;
 assign top_mac_core_cdc_consume_wdomain = xilinxmultiregimpl201;
 assign top_link = xilinxmultiregimpl211;
 
-
-
 always @(posedge eth_rx_clk) begin
+    if (((top_k7_1000basex_pcs_source_source_valid & top_k7_1000basex_pcs_source_source_ready) & top_k7_1000basex_pcs_source_source_last)) begin
+        top_c_phy_c <= (top_c_phy_c + 1'd1);
+    end
     if (top_k7_1000basex_pcs_pcsrx_seen_config_reg) begin
         top_k7_1000basex_pcs_rx_config_reg_last <= top_k7_1000basex_pcs_pcsrx_config_reg;
         if ((top_k7_1000basex_pcs_pcsrx_config_reg != top_k7_1000basex_pcs_rx_config_reg_last)) begin
@@ -7445,6 +7444,7 @@ always @(posedge eth_rx_clk) begin
         top_mac_core_bufferizeendpoints_pipe_valid_source_payload_error <= 1'd0;
         top_mac_core_cdc_graycounter0_q <= 6'd0;
         top_mac_core_cdc_graycounter0_q_binary <= 6'd0;
+        top_c_phy_c <= 16'd0;
         clockdomainsrenamer1_state <= 3'd0;
         liteethmac_rxdatapath_liteethmacpreamblechecker_state <= 1'd0;
         liteethmac_rxdatapath_bufferizeendpoints_state <= 2'd0;
@@ -7676,7 +7676,7 @@ always @(posedge jtag_clk) begin
         top_sr <= top_sync2;
     end else begin
         if ((top4 & top3)) begin
-            top_sr <= {top1, top_sr[71:1]};
+            top_sr <= {top1, top_sr[135:1]};
         end
     end
 end
@@ -7691,6 +7691,15 @@ always @(posedge sys_clk) begin
             top_count <= (top_count + 1'd1);
             top_nbytes <= 1'd0;
         end
+    end
+    if (((top_arp_rx_sink_sink_valid & top_arp_rx_sink_sink_ready) & top_arp_rx_sink_sink_last)) begin
+        top_c_arp_c <= (top_c_arp_c + 1'd1);
+    end
+    if (((top_ip_rx_sink_sink_valid & top_ip_rx_sink_sink_ready) & top_ip_rx_sink_sink_last)) begin
+        top_c_ip_c <= (top_c_ip_c + 1'd1);
+    end
+    if (((top_rx_sink_sink_valid & top_rx_sink_sink_ready) & top_rx_sink_sink_last)) begin
+        top_c_udp_c <= (top_c_udp_c + 1'd1);
     end
     top_k7_1000basex_tx_mmcm_reset0 <= (~top_k7_1000basex_pll_lock);
     if (top_k7_1000basex_rx_reset) begin
@@ -8353,6 +8362,9 @@ always @(posedge sys_clk) begin
         top_count <= 16'd0;
         top_length <= 16'd0;
         top_nbytes <= 16'd0;
+        top_c_arp_c <= 16'd0;
+        top_c_ip_c <= 16'd0;
+        top_c_udp_c <= 16'd0;
         gtxtxinit_state <= 4'd0;
         gtxrxinit_state <= 4'd0;
         liteethmac_grant <= 1'd0;
@@ -8435,22 +8447,18 @@ always @(posedge sys_clk) begin
     xilinxmultiregimpl211 <= xilinxmultiregimpl210;
 end
 
-
-
 IBUFDS IBUFDS(
-	// Inputs.
+
 	.I  (clk200_p),
 	.IB (clk200_n),
 
-	// Outputs.
 	.O  (top_clk200_se)
 );
 
 BUFG BUFG(
-	// Inputs.
+
 	.I (top_clkout),
 
-	// Outputs.
 	.O (top_clkout_buf)
 );
 
@@ -8528,19 +8536,17 @@ always @(posedge eth_rx_clk) begin
 end
 assign top_k7_1000basex_pcs_pcsrx_dat_r = mem_6b5b[mem_6b5b_adr0];
 
-
 IBUFDS_GTE2 IBUFDS_GTE2(
-	// Inputs.
+
 	.CEB (1'd0),
 	.I   (gtrefclk_p),
 	.IB  (gtrefclk_n),
 
-	// Outputs.
 	.O   (top_k7_1000basex_refclk)
 );
 
 GTXE2_CHANNEL #(
-	// Parameters.
+
 	.ALIGN_COMMA_DOUBLE           ("FALSE"),
 	.ALIGN_COMMA_ENABLE           (10'd1023),
 	.ALIGN_COMMA_WORD             (2'd2),
@@ -8741,7 +8747,7 @@ GTXE2_CHANNEL #(
 	.TX_XCLK_SEL                  ("TXOUT"),
 	.UCODEER_CLR                  (1'd0)
 ) GTXE2_CHANNEL (
-	// Inputs.
+
 	.CFGRESET         (1'd0),
 	.CLKRSVD          (1'd0),
 	.CPLLLOCKDETCLK   (sys_clk),
@@ -8910,7 +8916,6 @@ GTXE2_CHANNEL #(
 	.TXUSRCLK         (eth_tx_half_clk),
 	.TXUSRCLK2        (eth_tx_half_clk),
 
-	// Outputs.
 	.CPLLFBCLKLOST    (top_k7_1000basex0),
 	.CPLLLOCK         (top_k7_1000basex_pll_lock),
 	.CPLLREFCLKLOST   (top_k7_1000basex1),
@@ -8977,50 +8982,44 @@ GTXE2_CHANNEL #(
 );
 
 BUFG BUFH(
-	// Inputs.
+
 	.I (top_k7_1000basex_txoutclk),
 
-	// Outputs.
 	.O (top_k7_1000basex_txoutclk_rebuffer)
 );
 
 BUFG BUFG_1(
-	// Inputs.
+
 	.I (top_k7_1000basex_rxoutclk),
 
-	// Outputs.
 	.O (top_k7_1000basex_rxoutclk_rebuffer)
 );
 
 BUFG BUFH_1(
-	// Inputs.
+
 	.I (top_k7_1000basex_s7mmcm0_clkout0),
 
-	// Outputs.
 	.O (top_k7_1000basex_s7mmcm0_clkout_buf0)
 );
 
 BUFG BUFH_2(
-	// Inputs.
+
 	.I (top_k7_1000basex_s7mmcm0_clkout1),
 
-	// Outputs.
 	.O (top_k7_1000basex_s7mmcm0_clkout_buf1)
 );
 
 BUFG BUFG_2(
-	// Inputs.
+
 	.I (top_k7_1000basex_s7mmcm1_clkout0),
 
-	// Outputs.
 	.O (top_k7_1000basex_s7mmcm1_clkout_buf0)
 );
 
 BUFG BUFG_3(
-	// Inputs.
+
 	.I (top_k7_1000basex_s7mmcm1_clkout1),
 
-	// Outputs.
 	.O (top_k7_1000basex_s7mmcm1_clkout_buf1)
 );
 
@@ -9038,7 +9037,6 @@ end
 assign top_mac_core_tx_cdc_cdc_wrport_dat_r = storage_dat0;
 assign top_mac_core_tx_cdc_cdc_rdport_dat_r = storage_dat1;
 
-
 reg [11:0] storage_1[0:4];
 reg [11:0] storage_1_dat0;
 always @(posedge eth_rx_clk) begin
@@ -9050,7 +9048,6 @@ always @(posedge eth_rx_clk) begin
 end
 assign top_mac_core_liteethmaccrc32checker_syncfifo_wrport_dat_r = storage_1_dat0;
 assign top_mac_core_liteethmaccrc32checker_syncfifo_rdport_dat_r = storage_1[top_mac_core_liteethmaccrc32checker_syncfifo_rdport_adr];
-
 
 reg [11:0] storage_2[0:31];
 reg [11:0] storage_2_dat0;
@@ -9066,7 +9063,6 @@ end
 assign top_mac_core_cdc_wrport_dat_r = storage_2_dat0;
 assign top_mac_core_cdc_rdport_dat_r = storage_2_dat1;
 
-
 reg [80:0] mem[0:1];
 reg [0:0] mem_adr0;
 always @(posedge sys_clk) begin
@@ -9078,7 +9074,6 @@ always @(posedge sys_clk) begin
 end
 assign top_arp_table_cache_mem_wr_port_dat_r = mem[mem_adr0];
 assign top_arp_table_cache_mem_rd_port_dat_r = mem[top_arp_table_cache_mem_rd_port_adr];
-
 
 reg [11:0] storage_3[0:127];
 reg [11:0] storage_3_dat0;
@@ -9095,7 +9090,6 @@ end
 assign top_icmp_echo_payload_fifo_wrport_dat_r = storage_3_dat0;
 assign top_icmp_echo_payload_fifo_rdport_dat_r = storage_3_dat1;
 
-
 reg [113:0] storage_4[0:1];
 reg [113:0] storage_4_dat0;
 reg [113:0] storage_4_dat1;
@@ -9111,15 +9105,13 @@ end
 assign top_icmp_echo_param_fifo_wrport_dat_r = storage_4_dat0;
 assign top_icmp_echo_param_fifo_rdport_dat_r = storage_4_dat1;
 
-
 BSCANE2 #(
-	// Parameters.
+
 	.JTAG_CHAIN (1'd1)
 ) BSCANE2 (
-	// Inputs.
+
 	.TDO     (top6),
 
-	// Outputs.
 	.CAPTURE (top2),
 	.DRCK    (top5),
 	.SEL     (top4),
@@ -9129,103 +9121,94 @@ BSCANE2 #(
 );
 
 BUFG BUFG_4(
-	// Inputs.
+
 	.I (top0),
 
-	// Outputs.
 	.O (jtag_clk)
 );
 
 FDCE FDCE(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (top_reset),
 
-	// Outputs.
 	.Q   (reset0)
 );
 
 FDCE FDCE_1(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (reset0),
 
-	// Outputs.
 	.Q   (reset1)
 );
 
 FDCE FDCE_2(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (reset1),
 
-	// Outputs.
 	.Q   (reset2)
 );
 
 FDCE FDCE_3(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (reset2),
 
-	// Outputs.
 	.Q   (reset3)
 );
 
 FDCE FDCE_4(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (reset3),
 
-	// Outputs.
 	.Q   (reset4)
 );
 
 FDCE FDCE_5(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (reset4),
 
-	// Outputs.
 	.Q   (reset5)
 );
 
 FDCE FDCE_6(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (reset5),
 
-	// Outputs.
 	.Q   (reset6)
 );
 
 FDCE FDCE_7(
-	// Inputs.
+
 	.C   (top_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (reset6),
 
-	// Outputs.
 	.Q   (reset7)
 );
 
 PLLE2_ADV #(
-	// Parameters.
+
 	.CLKFBOUT_MULT  (4'd8),
 	.CLKIN1_PERIOD  (5.0),
 	.CLKOUT0_DIVIDE (5'd16),
@@ -9234,108 +9217,99 @@ PLLE2_ADV #(
 	.REF_JITTER1    (0.01),
 	.STARTUP_WAIT   ("FALSE")
 ) PLLE2_ADV (
-	// Inputs.
+
 	.CLKFBIN  (pll_fb),
 	.CLKIN1   (top_clkin),
 	.PWRDWN   (top_power_down),
 	.RST      (reset7),
 
-	// Outputs.
 	.CLKFBOUT (pll_fb),
 	.CLKOUT0  (top_clkout),
 	.LOCKED   (top_locked)
 );
 
 FDCE FDCE_8(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (top_k7_1000basex_tx_mmcm_reset1),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset0)
 );
 
 FDCE FDCE_9(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm0_reset0),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset1)
 );
 
 FDCE FDCE_10(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm0_reset1),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset2)
 );
 
 FDCE FDCE_11(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm0_reset2),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset3)
 );
 
 FDCE FDCE_12(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm0_reset3),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset4)
 );
 
 FDCE FDCE_13(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm0_reset4),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset5)
 );
 
 FDCE FDCE_14(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm0_reset5),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset6)
 );
 
 FDCE FDCE_15(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm0_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm0_reset6),
 
-	// Outputs.
 	.Q   (s7mmcm0_reset7)
 );
 
 MMCME2_ADV #(
-	// Parameters.
+
 	.BANDWIDTH        ("OPTIMIZED"),
 	.CLKFBOUT_MULT_F  (5'd18),
 	.CLKIN1_PERIOD    (16.0),
@@ -9346,13 +9320,12 @@ MMCME2_ADV #(
 	.DIVCLK_DIVIDE    (1'd1),
 	.REF_JITTER1      (0.01)
 ) MMCME2_ADV (
-	// Inputs.
+
 	.CLKFBIN  (s7mmcm0_mmcm_fb),
 	.CLKIN1   (top_k7_1000basex_s7mmcm0_clkin),
 	.PWRDWN   (top_k7_1000basex_tx_mmcm_power_down),
 	.RST      (s7mmcm0_reset7),
 
-	// Outputs.
 	.CLKFBOUT (s7mmcm0_mmcm_fb),
 	.CLKOUT0  (top_k7_1000basex_s7mmcm0_clkout0),
 	.CLKOUT1  (top_k7_1000basex_s7mmcm0_clkout1),
@@ -9360,95 +9333,87 @@ MMCME2_ADV #(
 );
 
 FDCE FDCE_16(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (top_k7_1000basex_rx_mmcm_reset1),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset0)
 );
 
 FDCE FDCE_17(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm1_reset0),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset1)
 );
 
 FDCE FDCE_18(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm1_reset1),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset2)
 );
 
 FDCE FDCE_19(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm1_reset2),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset3)
 );
 
 FDCE FDCE_20(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm1_reset3),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset4)
 );
 
 FDCE FDCE_21(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm1_reset4),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset5)
 );
 
 FDCE FDCE_22(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm1_reset5),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset6)
 );
 
 FDCE FDCE_23(
-	// Inputs.
+
 	.C   (top_k7_1000basex_s7mmcm1_clkin),
 	.CE  (1'd1),
 	.CLR (1'd0),
 	.D   (s7mmcm1_reset6),
 
-	// Outputs.
 	.Q   (s7mmcm1_reset7)
 );
 
 MMCME2_ADV #(
-	// Parameters.
+
 	.BANDWIDTH        ("OPTIMIZED"),
 	.CLKFBOUT_MULT_F  (5'd18),
 	.CLKIN1_PERIOD    (16.0),
@@ -9459,13 +9424,12 @@ MMCME2_ADV #(
 	.DIVCLK_DIVIDE    (1'd1),
 	.REF_JITTER1      (0.01)
 ) MMCME2_ADV_1 (
-	// Inputs.
+
 	.CLKFBIN  (s7mmcm1_mmcm_fb),
 	.CLKIN1   (top_k7_1000basex_s7mmcm1_clkin),
 	.PWRDWN   (top_k7_1000basex_rx_mmcm_power_down),
 	.RST      (s7mmcm1_reset7),
 
-	// Outputs.
 	.CLKFBOUT (s7mmcm1_mmcm_fb),
 	.CLKOUT0  (top_k7_1000basex_s7mmcm1_clkout0),
 	.CLKOUT1  (top_k7_1000basex_s7mmcm1_clkout1),
@@ -9473,86 +9437,80 @@ MMCME2_ADV #(
 );
 
 FDPE #(
-	// Parameters.
+
 	.INIT (1'd1)
 ) FDPE (
-	// Inputs.
+
 	.C   (sys_clk),
 	.CE  (1'd1),
 	.D   (1'd0),
 	.PRE (xilinxasyncresetsynchronizerimpl0),
 
-	// Outputs.
 	.Q   (xilinxasyncresetsynchronizerimpl0_rst_meta)
 );
 
 FDPE #(
-	// Parameters.
+
 	.INIT (1'd1)
 ) FDPE_1 (
-	// Inputs.
+
 	.C   (sys_clk),
 	.CE  (1'd1),
 	.D   (xilinxasyncresetsynchronizerimpl0_rst_meta),
 	.PRE (xilinxasyncresetsynchronizerimpl0),
 
-	// Outputs.
 	.Q   (sys_rst)
 );
 
 FDPE #(
-	// Parameters.
+
 	.INIT (1'd1)
 ) FDPE_2 (
-	// Inputs.
+
 	.C   (eth_tx_clk),
 	.CE  (1'd1),
 	.D   (1'd0),
 	.PRE (xilinxasyncresetsynchronizerimpl1),
 
-	// Outputs.
 	.Q   (xilinxasyncresetsynchronizerimpl1_rst_meta)
 );
 
 FDPE #(
-	// Parameters.
+
 	.INIT (1'd1)
 ) FDPE_3 (
-	// Inputs.
+
 	.C   (eth_tx_clk),
 	.CE  (1'd1),
 	.D   (xilinxasyncresetsynchronizerimpl1_rst_meta),
 	.PRE (xilinxasyncresetsynchronizerimpl1),
 
-	// Outputs.
 	.Q   (eth_tx_rst)
 );
 
 FDPE #(
-	// Parameters.
+
 	.INIT (1'd1)
 ) FDPE_4 (
-	// Inputs.
+
 	.C   (eth_rx_clk),
 	.CE  (1'd1),
 	.D   (1'd0),
 	.PRE (xilinxasyncresetsynchronizerimpl2),
 
-	// Outputs.
 	.Q   (xilinxasyncresetsynchronizerimpl2_rst_meta)
 );
 
 FDPE #(
-	// Parameters.
+
 	.INIT (1'd1)
 ) FDPE_5 (
-	// Inputs.
+
 	.C   (eth_rx_clk),
 	.CE  (1'd1),
 	.D   (xilinxasyncresetsynchronizerimpl2_rst_meta),
 	.PRE (xilinxasyncresetsynchronizerimpl2),
 
-	// Outputs.
 	.Q   (eth_rx_rst)
 );
 
